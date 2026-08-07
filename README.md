@@ -1,15 +1,14 @@
 # Snaky
 
-Snaky is a <a href="https://www.lexaloffle.com/pico-8.php" target="_blank">PICO-8</a> implementation of the old school snake game.
-
 <p align="center">
   <img src="images/old-snake.png" />
 </p>
 
+My first attempt at making a video game: a <a href="https://www.lexaloffle.com/pico-8.php" target="_blank">PICO-8</a> take on the classic Snake.
 
-<a href="https://www.lexaloffle.com/pico-8.php">PICO-8</a> is a fantasy console for making, sharing and playing tiny games and other computer programs. It feels like a regular console, but runs on Windows / Mac / Linux. When you turn it on, the machine greets you with a commandline, a suite of cartridge creation tools, and an online cartridge browser called SPLORE.
+<a href="https://www.lexaloffle.com/pico-8.php" target="_blank">PICO-8</a> is a tiny fantasy console for making and sharing games. It runs on Windows, macOS, and Linux—and yes, it comes with a command line, creation tools, and its own cartridge browser, SPLORE.
 
-The game was written in <a href="https://www.lua.org/">LUA</a> without any use of AI.
+Written in <a href="https://www.lua.org/">Lua</a>, powered entirely by questionable human decisions—no AI involved.
 
 <p align="center">
   Click the image below to play the game.</br>
