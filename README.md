@@ -12,6 +12,7 @@ Snaky is a <a href="https://www.lexaloffle.com/pico-8.php" target="_blank">PICO-
 The game was written in <a href="https://www.lua.org/" target="_blank">LUA</a> without any use of AI.
 
 <p align="center">
+  Click the image below to play the game.</br>
   <a href="https://www.lexaloffle.com/bbs/?pid=191786#p">
     <img src="images/snaky.p8.png" target="_blank" />
   </href>
