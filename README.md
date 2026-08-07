@@ -1,0 +1,12 @@
+# Snaky
+
+Snaky is a [PICO-8](https://www.lexaloffle.com/pico-8.php) implementation of the old school snake game.
+
+[PICO-8](https://www.lexaloffle.com/pico-8.php)  is a fantasy console for making, sharing and playing tiny games and other computer programs. It feels like a regular console, but runs on Windows / Mac / Linux. When you turn it on, the machine greets you with a commandline, a suite of cartridge creation tools, and an online cartridge browser called SPLORE.
+
+
+<p align="center">
+  <a href="https://www.lexaloffle.com/bbs/?pid=191786#p">
+    <img src="./imagesgst/snaky.p8.png" />
+  </href>
+</p>
