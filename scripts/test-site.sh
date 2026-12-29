@@ -33,6 +33,43 @@ check "player.html keeps touch controls" grep -q 'touch_controls_gfx' "$DOCS/pla
 check "player.html has no external src/href" bash -c "! grep -E -i '(src|href)=[\"'\\'']?(https?:)?//' '$DOCS/player.html'"
 check "snaky.js makes no absolute-URL fetches" bash -c "! grep -E -o '(fetch|XMLHttpRequest|importScripts)[^;]{0,40}https?://' '$DOCS/snaky.js'"
 
+check "player.html background is black" grep -q 'background-color:#000;' "$DOCS/player.html"
+
+# ---------------------------------------------------------------- AC2/AC4/AC7/AC12-AC16: custom page
+INDEX="$DOCS/index.html"
+check "index.html exists" test -s "$INDEX"
+check "title is Snaky" grep -q '<title>Snaky</title>' "$INDEX"
+check "h1 reads exactly Snaky" grep -q '<h1><img [^>]*alt="Snaky"' "$INDEX"
+check "blurb present" grep -q 'class="blurb"' "$INDEX"
+check "player embedded" grep -q '<iframe src="player.html"' "$INDEX"
+check "player iframe allows fullscreen" grep -q 'allow="fullscreen' "$INDEX"
+check "controls: arrow keys to move" grep -q 'Arrow keys</b> to move' "$INDEX"
+check "controls: X to restart after game over" grep -q 'X</b> to restart after game over' "$INDEX"
+check "link to GitHub repo" grep -q 'href="https://github.com/linkrjr/snaky"' "$INDEX"
+check "link to Lexaloffle BBS post" grep -q 'href="https://www.lexaloffle.com/bbs/?pid=191786#p"' "$INDEX"
+check "viewport meta present" grep -q 'name="viewport"' "$INDEX"
+check "dark background" grep -q 'background:var(--p0)' "$INDEX"
+check "hero alt text present" grep -q 'class="hero-art"[^>]*alt="Pixel-art banner' "$INDEX"
+check "hero art not repeated behind the game" bash -c "! grep -E '\\.(game|wrap|rule|panel)[^{]*\\{[^}]*hero' '$INDEX'"
+check "no iframe/img/script/link to other hosts" bash -c "! grep -E -i '(src|href)=[\"'\\'']?(https?:)?//' '$INDEX' | grep -v -E 'href=\"https://(github\\.com/linkrjr/snaky|www\\.lexaloffle\\.com/bbs/\\?pid=191786#p)\"'"
+check "no http(s) urls in css" bash -c "! grep -E -i 'url\\((\"|\\x27)?(https?:)?//' '$INDEX'"
+check "no external stylesheet or script" bash -c "! grep -E -i '<(script|link)[^>]*(src|href)=' '$INDEX' | grep -v 'rel=\"icon\"'"
+check "fonts are self-hosted woff2" bash -c "ls '$DOCS'/fonts/*.woff2 | wc -l | grep -q '[3-9]'"
+check "every file referenced by index.html exists" bash -c "
+  for f in \$(grep -o -E '(src|href)=\"[^\":#]+\"' '$INDEX' | sed -E 's/.*=\"//; s/\"//'); do [ -e '$DOCS'/\$f ] || { echo missing \$f; exit 1; }; done
+  for f in \$(grep -o -E 'url\\(\"[^\"]+\"\\)' '$INDEX' | sed -E 's/url\\(\"//; s/\"\\)//'); do [ -e '$DOCS'/\$f ] || { echo missing \$f; exit 1; }; done"
+
+# hero art: SVGs are self-contained, PICO-8 palette only (AC13), no filters/blur (AC14)
+PALETTE="000000 1D2B53 7E2553 008751 AB5236 5F574F C2C3C7 FFF1E8 FF004D FFA300 FFEC27 00E436 29ADFF 83769C FF77A8 FFCCAA"
+for svg in hero.svg title.svg; do
+  check "$svg exists" test -s "$DOCS/$svg"
+  check "$svg has only PICO-8 palette colours" bash -c "
+    for c in \$(grep -o -i -E '#[0-9a-f]{6}\\b' '$DOCS/$svg' | tr -d '#' | tr a-f A-F | sort -u); do
+      case ' $PALETTE ' in *\" \$c \"*) ;; *) echo bad colour \$c; exit 1;; esac
+    done; ! grep -E -i '#[0-9a-f]{3}\\b|rgb\\(|<image|<filter|blur|href=|url\\(' '$DOCS/$svg'"
+  check "$svg has title and crisp rendering" bash -c "grep -q '<title' '$DOCS/$svg' && grep -q 'crispEdges' '$DOCS/$svg'"
+done
+
 # ---------------------------------------------------------------- AC18: cart untouched
 if git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
   check "snaky.p8 and *.lua unchanged" git -C "$ROOT" diff --quiet HEAD -- snaky.p8 '*.lua'
@@ -70,7 +107,7 @@ cat > "$FAKE_OK" <<'EOF'
 #!/bin/sh
 # usage: pico8 snaky.p8 -export <dir>/snaky.html
 out="$3"
-echo "<html>player</html>" > "$out"
+echo '<body style="padding:0px; margin:0px; background-color:#222; color:#ccc">player' > "$out"
 echo "// js" > "${out%.html}.js"
 EOF
 chmod +x "$FAKE_OK"
@@ -80,6 +117,7 @@ out="$(PICO8="$FAKE_OK" DOCS_DIR="$D" bash "$EXPORT" 2>&1)"; rc=$?
 check "successful export exits 0" test "$rc" -eq 0
 check "export writes player.html" grep -q player "$D/player.html"
 check "export writes snaky.js" test -s "$D/snaky.js"
+check "export makes the player background black" grep -q 'background-color:#000;' "$D/player.html"
 check "export preserves custom page content" test "$before_custom" = "$(cd "$D" && shasum index.html hero.svg fonts/a.woff2)"
 check "export leaves no temp files in docs" bash -c "[ \"\$(ls '$D' | sort | tr '\n' ' ')\" = 'fonts hero.svg index.html player.html snaky.js ' ]"
 

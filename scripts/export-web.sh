@@ -67,6 +67,14 @@ if [ $status -ne 0 ] || [ ! -s "$TMP/snaky.html" ] || [ ! -s "$TMP/snaky.js" ]; 
   exit 1
 fi
 
+# The only edit to the raw export: PICO-8's default page background (#222) becomes the
+# site's black, so the embedded player has no grey box. Player code and assets are untouched.
+if grep -q 'background-color:#222;' "$TMP/snaky.html"; then
+  sed 's/background-color:#222;/background-color:#000;/' "$TMP/snaky.html" > "$TMP/player.html" && mv "$TMP/player.html" "$TMP/snaky.html"
+else
+  echo "warning: page background not found in the export; the player keeps PICO-8's default (#222)." >&2
+fi
+
 mkdir -p "$DOCS_DIR" || { echo "error: cannot create $DOCS_DIR" >&2; exit 1; }
 cp "$TMP/snaky.html" "$DOCS_DIR/player.html" && cp "$TMP/snaky.js" "$DOCS_DIR/snaky.js" || {
   echo "error: could not copy the export into $DOCS_DIR" >&2
