@@ -12,7 +12,24 @@ Written in <a href="https://www.lua.org/">Lua</a>, powered entirely by questiona
 
 <p align="center">
   Click the image below to play the game.</br>
-  <a href="https://www.lexaloffle.com/bbs/?pid=191786#p">
+  <a href="https://linkrjr.github.io/snaky/">
     <img src="images/snaky.p8.png" />
-  </href>
+  </a></br>
+  <a href="https://www.lexaloffle.com/bbs/?pid=191786#p">Also on the Lexaloffle BBS</a>
 </p>
+
+## Web build (GitHub Pages)
+
+The playable site lives in `docs/` and is served at <https://linkrjr.github.io/snaky/>.
+
+**Regenerate it** after any change to the cart (`snaky.p8`) or its Lua files, from the repo root:
+
+```sh
+scripts/export-web.sh
+```
+
+It needs PICO-8 in `/Applications`. To use another install, set `PICO8=/path/to/pico8`. The script only rewrites the player files (`docs/player.html`, `docs/snaky.js`); the page itself (`docs/index.html`, hero art, fonts) is left alone.
+
+**Commit the updated `docs/` folder**: Pages only serves what is committed.
+
+One-time setup: Settings → Pages → Build and deployment → Deploy from a branch → `main`, `/docs`.

@@ -70,6 +70,17 @@ for svg in hero.svg title.svg; do
   check "$svg has title and crisp rendering" bash -c "grep -q '<title' '$DOCS/$svg' && grep -q 'crispEdges' '$DOCS/$svg'"
 done
 
+# ---------------------------------------------------------------- AC10/AC11/AC17: README
+README="$ROOT/README.md"
+check "README cart image links to the site" bash -c "tr '\n' ' ' < '$README' | grep -q -E '<a href=\"https://linkrjr\\.github\\.io/snaky/\">\\s*<img src=\"images/snaky\\.p8\\.png\" />\\s*</a>'"
+check "README has BBS secondary link" grep -q '<a href="https://www.lexaloffle.com/bbs/?pid=191786#p">Also on the Lexaloffle BBS</a>' "$README"
+check "README top image unchanged" grep -q '<img src="images/old-snake.png" />' "$README"
+check "README does not use hero art" bash -c "! grep -q -E '<img[^>]*(hero|title)\\.svg|docs/(hero|title)\\.svg' '$README'"
+check "README names the export command" grep -q 'scripts/export-web.sh' "$README"
+check "README says to commit docs" grep -q -i 'commit' "$README"
+check "README documents PICO8 override" grep -q 'PICO8=' "$README"
+check "README documents Pages setting" grep -q 'Deploy from a branch' "$README"
+
 # ---------------------------------------------------------------- AC18: cart untouched
 if git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
   check "snaky.p8 and *.lua unchanged" git -C "$ROOT" diff --quiet HEAD -- snaky.p8 '*.lua'
