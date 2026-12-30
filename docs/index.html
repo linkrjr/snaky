@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snaky</title>
+<meta name="description" content="Snaky is a PICO-8 take on classic Snake, and the author's first video game. Play it in your browser.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Silkscreen";font-weight:400;font-display:swap;src:url("fonts/Silkscreen-Regular.woff2") format("woff2")}
+@font-face{font-family:"Silkscreen";font-weight:700;font-display:swap;src:url("fonts/Silkscreen-Bold.woff2") format("woff2")}
+@font-face{font-family:"VT323";font-weight:400;font-display:swap;src:url("fonts/VT323-Regular.woff2") format("woff2")}
+
+:root{
+  --p0:#000000;--p1:#1D2B53;--p5:#5F574F;--p6:#C2C3C7;--p7:#FFF1E8;
+  --p10:#FFEC27;--p11:#00E436;--p12:#29ADFF;
+}
+*{box-sizing:border-box}
+html{background:var(--p0)}
+body{margin:0;background:var(--p0);color:var(--p7);
+  font:26px/1.3 "VT323",ui-monospace,Menlo,monospace;overflow-x:hidden}
+
+/* hero: full-bleed pixel art with the title image centred over it */
+.hero{position:relative;overflow:hidden;background:var(--p1);height:min(440px,66.7vw)}
+.hero-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.hero h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,720px);margin:0;line-height:0}
+.hero h1 img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.bars{height:12px;background:linear-gradient(to bottom,#FF004D 0 20%,#FFA300 20% 40%,#FFEC27 40% 60%,#00E436 60% 80%,#29ADFF 80%)}
+
+.wrap{max-width:720px;margin:0 auto;padding:0 24px 56px}
+.blurb{margin:44px auto 0;text-align:center;font-size:30px;max-width:30em}
+
+/* game area: margin only, so it collapses when empty; the export's own CSS is untouched */
+.game{display:flex;justify-content:center;margin:32px 0}
+.game iframe{display:block;border:0;width:100%;max-width:640px;height:560px;background:var(--p0)}
+
+.rule{height:4px;margin:8px 0 36px;background:repeating-linear-gradient(90deg,var(--p5) 0 8px,transparent 8px 16px)}
+h2{font:700 16px "Silkscreen",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--p11);margin:0 0 18px}
+.panel{list-style:none;margin:0;padding:22px 24px;border:2px solid var(--p5);box-shadow:6px 6px 0 var(--p1);display:grid;gap:22px}
+.panel li{display:flex;align-items:center;gap:24px}
+.panel b{color:var(--p10);font-weight:400}
+
+.dpad{display:grid;grid-template-columns:repeat(3,44px);gap:6px;flex:none}
+.dpad .up{grid-column:2;grid-row:1}
+.dpad .left{grid-column:1;grid-row:2}
+.dpad .down{grid-column:2;grid-row:2}
+.dpad .right{grid-column:3;grid-row:2}
+.key{display:grid;place-items:center;min-width:44px;height:44px;font:700 15px "Silkscreen",ui-monospace,Menlo,monospace;
+  background:var(--p1);color:var(--p7);border:2px solid var(--p6);box-shadow:0 4px 0 var(--p5)}
+.key.a::before{content:"";border:7px solid transparent}
+.key.up::before{border-bottom:10px solid var(--p7);border-top-width:0}
+.key.down::before{border-top:10px solid var(--p7);border-bottom-width:0}
+.key.left::before{border-right:10px solid var(--p7);border-left-width:0}
+.key.right::before{border-left:10px solid var(--p7);border-right-width:0}
+.onekey{width:150px;flex:none;display:flex}
+
+.links{display:flex;gap:20px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;
+  font:700 14px "Silkscreen",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--p7);background:var(--p1);border:2px solid var(--p12);box-shadow:4px 4px 0 var(--p5);text-decoration:none}
+.btn::before{content:"\25B6";color:var(--p12);margin-right:12px;font-size:12px}
+.btn:hover{background:var(--p12);color:var(--p0)}
+.btn:hover::before{color:var(--p0)}
+.btn:focus-visible{outline:3px solid var(--p10);outline-offset:3px}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--p5)}
+
+@media (max-width:599px){
+  body{font-size:24px}
+  .bars{height:8px}
+  .wrap{padding:0 16px 40px}
+  .blurb{font-size:25px;margin-top:28px}
+  .game{margin:24px 0}
+  .game iframe{height:auto;aspect-ratio:1/1}
+  .panel{padding:18px 16px}
+  .panel li{flex-direction:column;align-items:flex-start;gap:12px}
+  .onekey{width:auto}
+  .links{flex-direction:column;gap:16px}
+  .btn{width:100%}
+}
+/* touch phones: the player lays its on-screen controls out at the bottom of its own viewport, so give it the screen height */
+@media (max-width:599px) and (pointer:coarse){
+  .game iframe{aspect-ratio:auto;height:max(560px,100svh)}
+}
+</style>
+<noscript><style>.game{display:none}</style></noscript>
+</head>
+<body>
+<header class="hero">
+  <img class="hero-art" src="hero.svg" width="240" height="96" alt="Pixel-art banner in the style of an Atari arcade game: a green snake winds around a dark blue grid under CRT scanlines, with its tongue out toward a red apple.">
+  <h1><img src="title.svg" width="60" height="16" alt="Snaky"></h1>
+</header>
+<div class="bars" aria-hidden="true"></div>
+
+<main class="wrap">
+  <p class="blurb">Snaky is my first video game: a PICO-8 take on classic Snake. Steer, eat the dots, and don't bite yourself.</p>
+
+  <div class="game">
+    <iframe src="player.html" title="Snaky game (PICO-8 player)" allow="fullscreen; autoplay; gamepad"></iframe>
+  </div>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <section aria-labelledby="controls">
+    <h2 id="controls">&gt; How to play</h2>
+    <ul class="panel">
+      <li>
+        <div class="dpad" aria-hidden="true"><span class="key a up"></span><span class="key a left"></span><span class="key a down"></span><span class="key a right"></span></div>
+        <span><b>Arrow keys</b> to move the snake</span>
+      </li>
+      <li>
+        <div class="onekey" aria-hidden="true"><span class="key">X</span></div>
+        <span><b>&#10062; / X</b> to restart after game over</span>
+      </li>
+    </ul>
+  </section>
+
+  <nav class="links" aria-label="Links">
+    <a class="btn" href="https://github.com/linkrjr/snaky" rel="noopener">GitHub repository</a>
+    <a class="btn" href="https://www.lexaloffle.com/bbs/?pid=191786#p" rel="noopener">Lexaloffle BBS post</a>
+  </nav>
+</main>
+</body>
+</html>
