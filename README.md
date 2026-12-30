@@ -28,7 +28,7 @@ The playable site lives in `docs/` and is served at <https://linkrjr.github.io/s
 scripts/export-web.sh
 ```
 
-It needs PICO-8 in `/Applications`. To use another install, set `PICO8=/path/to/pico8`. The script only rewrites the player files (`docs/player.html`, `docs/snaky.js`); the page itself (`docs/index.html`, hero art, fonts) is left alone.
+It expects PICO-8 at `/Applications/PICO-8.app/Contents/MacOS/pico8`. To use another install, set `PICO8=/path/to/pico8`. The script only rewrites the player files (`docs/player.html`, `docs/snaky.js`); the page itself (`docs/index.html`, hero art, fonts) is left alone.
 
 **Commit the updated `docs/` folder**: Pages only serves what is committed.
 
