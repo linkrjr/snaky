@@ -33,7 +33,7 @@ body{margin:0;background:var(--p0);color:var(--p7);
 
 /* game area: margin only, so it collapses when empty; the export's own CSS is untouched */
 .game{display:flex;justify-content:center;margin:32px 0}
-.game iframe{display:block;border:0;width:100%;max-width:540px;aspect-ratio:1/1;background:var(--p0)}
+.game iframe{display:block;border:0;width:100%;max-width:640px;height:560px;background:var(--p0)}
 
 .rule{height:4px;margin:8px 0 36px;background:repeating-linear-gradient(90deg,var(--p5) 0 8px,transparent 8px 16px)}
 h2{font:700 16px "Silkscreen",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--p11);margin:0 0 18px}
@@ -71,6 +71,7 @@ h2{font:700 16px "Silkscreen",ui-monospace,Menlo,monospace;letter-spacing:.14em;
   .wrap{padding:0 16px 40px}
   .blurb{font-size:25px;margin-top:28px}
   .game{margin:24px 0}
+  .game iframe{height:auto;aspect-ratio:1/1}
   .panel{padding:18px 16px}
   .panel li{flex-direction:column;align-items:flex-start;gap:12px}
   .onekey{width:auto}
